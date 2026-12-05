@@ -1268,14 +1268,22 @@ main:focus {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.78rem;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
   color: var(--muted);
 }
 
 .cl-plaque-fare {
   color: var(--espresso);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.cl-plaque-fare.is-na-fare {
+  color: var(--saffron);
+  font-size: 0.8rem;
 }
 
 .cl-paper-auto {
@@ -2811,9 +2819,11 @@ function openTravelDesk(runtime, assets) {
 
   const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
   const localTime = new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const currencyWhole = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const currencyPaise = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const formatTime = iso => localTime.format(new Date(iso));
-  const formatFare = amount => currency.format(amount);
+  const formatFare = amount =>
+    Math.round(amount * 100) % 100 === 0 ? currencyWhole.format(amount) : currencyPaise.format(amount);
   const todayInIndia = (now = new Date()) => localDate.format(now);
 
   function defaultTrip(date = todayInIndia()) {
@@ -3473,22 +3483,22 @@ function openTravelDesk(runtime, assets) {
   }
 
   const MODE_MEDIA = {
-    auto: { src: assets.auto, alt: 'Handcrafted origami auto-rickshaw miniature', shortLabel: 'Auto', sampleSummary: 'Auto ₹150 · 33 min' },
-    cab: { src: assets.car || assets.auto, alt: 'Handcrafted origami city taxi cab miniature', shortLabel: 'Car / Cab', sampleSummary: 'Delhi ₹240 · Jaipur ₹4,970' },
-    bike: { src: assets.bike || assets.auto, alt: 'Handcrafted origami bike taxi miniature', shortLabel: 'Bike', sampleSummary: 'Bike ₹95 · 23 min' },
-    rail: { src: assets.train || assets.auto, alt: 'Handcrafted origami express train locomotive miniature', shortLabel: 'Train', sampleSummary: 'NDLS -> JP ₹2,491.30 (2 pax)' },
-    flight: { src: assets.plane || assets.auto, alt: 'Handcrafted origami commercial airplane miniature', shortLabel: 'Plane', sampleSummary: 'DEL -> JAI ₹8,210 (2 pax)' },
+    auto: { src: assets.auto, alt: 'Handcrafted origami auto-rickshaw miniature', shortLabel: 'Auto', sampleSummary: 'From ₹85 · city corridors' },
+    cab: { src: assets.car || assets.auto, alt: 'Handcrafted origami city taxi cab miniature', shortLabel: 'Car / Cab', sampleSummary: 'City & highway fares' },
+    bike: { src: assets.bike || assets.auto, alt: 'Handcrafted origami bike taxi miniature', shortLabel: 'Bike', sampleSummary: 'From ₹65 · solo drop' },
+    rail: { src: assets.train || assets.auto, alt: 'Handcrafted origami express train locomotive miniature', shortLabel: 'Train', sampleSummary: 'Rail & metro links' },
+    flight: { src: assets.plane || assets.auto, alt: 'Handcrafted origami commercial airplane miniature', shortLabel: 'Plane', sampleSummary: 'Intercity flights' },
   };
   const FLEET_MODES = ['auto', 'cab', 'bike', 'rail', 'flight'];
   const HERO_SCENES = [
-    { id: 'delhi', city: 'New Delhi', landmark: 'India Gate', src: assets.photo, alt: 'Misty golden dawn light behind India Gate in New Delhi with heritage streetlamps', origin: 'NDLS · Ajmeri Gate', originTime: '09:05', destination: 'Habitat Centre · Gate 3', destinationTime: '09:28', caption: 'India Gate, New Delhi — sample corridor', credit: 'Photo: Sachin Ghai (CC BY-SA 4.0)' },
-    { id: 'jaipur', city: 'Jaipur', landmark: 'Hawa Mahal', src: assets.jaipurPhoto || assets.photo, alt: 'Early morning sunlight across Hawa Mahal and cobblestone bazaar street in Jaipur', origin: 'Noida Sector 62', originTime: '09:12', destination: 'C-Scheme, Jaipur', destinationTime: '13:40', caption: 'Hawa Mahal, Jaipur — intercity corridor', credit: 'Editorial dawn study · Clarion' },
-    { id: 'mumbai', city: 'Mumbai', landmark: 'Gateway of India', src: assets.mumbaiPhoto || assets.photo, alt: 'Golden morning mist over the Gateway of India promenade and harbour ferries in Mumbai', origin: 'Dadar Western · Gate 2', originTime: '07:10', destination: 'Apollo Bunder · Pier 1', destinationTime: '07:54', caption: 'Gateway of India, Mumbai — harbour corridor', credit: 'Editorial dawn study · Clarion' },
-    { id: 'agra', city: 'Agra', landmark: 'Taj East Bank', src: assets.agraPhoto || assets.photo, alt: 'Taj Mahal domes rising above dense golden Yamuna river mist at dawn in Agra', origin: 'Agra Cantt · Platform 1', originTime: '06:25', destination: 'Shilpgram · Taj East Gate', destinationTime: '06:48', caption: 'Taj Mahal at Dawn, Agra — Yamuna corridor', credit: 'Photo: Sachin Ghai (CC BY-SA 4.0)' },
-    { id: 'kolkata', city: 'Kolkata', landmark: 'Howrah Bridge', src: assets.kolkataPhoto || assets.photo, alt: 'Howrah Bridge steel cantilever trusses emerging through warm river fog over the Hooghly', origin: 'Howrah Junction · Bay 3', originTime: '08:05', destination: 'Park Street Crossing', destinationTime: '08:36', caption: 'Howrah Bridge, Kolkata — Hooghly corridor', credit: 'Photo: Dey.sandip (CC BY-SA 3.0)' },
-    { id: 'hyderabad', city: 'Hyderabad', landmark: 'Charminar', src: assets.hyderabadPhoto || assets.photo, alt: 'Charminar minarets silhouetted in warm amber dawn fog with glowing streetlamps in Hyderabad', origin: 'Secunderabad Jn', originTime: '07:40', destination: 'Laad Bazaar · Charminar', destinationTime: '08:14', caption: 'Charminar, Hyderabad — Old City corridor', credit: 'Editorial dawn study · Clarion' },
-    { id: 'bengaluru', city: 'Bengaluru', landmark: 'Vidhana Soudha', src: assets.bengaluruPhoto || assets.photo, alt: 'Vidhana Soudha dome and columns emerging through golden dawn mist along Cubbon avenue', origin: 'KSR Bengaluru · Exit B', originTime: '07:20', destination: 'Indiranagar 100ft Rd', destinationTime: '07:55', caption: 'Vidhana Soudha, Bengaluru — central corridor', credit: 'Editorial dawn study · Clarion' },
-    { id: 'varanasi', city: 'Varanasi', landmark: 'Ganga Ghat Dawn', src: assets.varanasiPhoto || assets.photo, alt: 'Early morning wooden boat silhouetted on the calm misty Ganga river at sunrise in Varanasi', origin: 'Varanasi Cantt Station', originTime: '05:45', destination: 'Dashashwamedh Ghat', destinationTime: '06:12', caption: 'Ganga Sunrise, Varanasi — ghat corridor', credit: 'Photo: hyougushi (CC BY-SA 2.0)' },
+    { id: 'delhi', city: 'New Delhi', landmark: 'India Gate', distanceKm: '7.5 km', src: assets.photo, alt: 'Misty golden dawn light behind India Gate in New Delhi with heritage streetlamps', origin: 'NDLS · Ajmeri Gate', originTime: '09:05', destination: 'Habitat Centre · Gate 3', caption: 'India Gate, New Delhi — sample corridor', credit: 'Photo: Sachin Ghai (CC BY-SA 4.0)', modes: { auto: { arrivalTime: '09:38', fareSummary: '₹150 · 33 min', badge: 'Auto · Demo', eligible: true }, cab: { arrivalTime: '09:33', fareSummary: '₹240 · 28 min', badge: 'Cab · Demo', eligible: true }, bike: { arrivalTime: '09:28', fareSummary: '₹95 · 23 min', badge: 'Bike · Demo', eligible: true }, rail: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false } } },
+    { id: 'jaipur', city: 'Jaipur', landmark: 'Hawa Mahal', distanceKm: '275 km', src: assets.jaipurPhoto || assets.photo, alt: 'Early morning sunlight across Hawa Mahal and cobblestone bazaar street in Jaipur', origin: 'Noida Sector 62', originTime: '09:00', destination: 'C-Scheme, Jaipur', caption: 'Hawa Mahal, Jaipur — intercity corridor', credit: 'Editorial dawn study · Clarion', modes: { auto: { arrivalTime: '—', fareSummary: '₹285 feeder', badge: 'NDLS first-mile only', eligible: false }, cab: { arrivalTime: '13:40', fareSummary: '₹4,970 · 4h 40m', badge: 'Cab · Demo (2 pax)', eligible: true }, bike: { arrivalTime: '—', fareSummary: '₹149 feeder', badge: 'NDLS first-mile only', eligible: false }, rail: { arrivalTime: '15:24', fareSummary: '₹2,491.30 · 6h 24m', badge: 'Train · Demo (2 pax)', eligible: true }, flight: { arrivalTime: '13:32', fareSummary: '₹8,210 · 4h 32m', badge: 'Flight · Demo (2 pax)', eligible: true } } },
+    { id: 'mumbai', city: 'Mumbai', landmark: 'Gateway of India', distanceKm: '12.5 km', src: assets.mumbaiPhoto || assets.photo, alt: 'Golden morning mist over the Gateway of India promenade and harbour ferries in Mumbai', origin: 'Dadar Western · Gate 2', originTime: '07:10', destination: 'Gateway of India · Apollo Bunder', caption: 'Gateway of India, Mumbai — harbour corridor', credit: 'Editorial dawn study · Clarion', modes: { auto: { arrivalTime: '—', fareSummary: 'No autos in SoBo', badge: 'Restricted south of Sion', eligible: false }, cab: { arrivalTime: '07:48', fareSummary: 'Est. ₹290 · 38 min', badge: 'Cab · Guide', eligible: true }, bike: { arrivalTime: '07:38', fareSummary: 'Est. ₹140 · 28 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '07:46', fareSummary: 'Est. ₹70 · 36 min', badge: 'Suburban + cab · Guide', eligible: true }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Local SoBo corridor', eligible: false } } },
+    { id: 'agra', city: 'Agra', landmark: 'Taj East Bank', distanceKm: '8.5 km', src: assets.agraPhoto || assets.photo, alt: 'Taj Mahal domes rising above dense golden Yamuna river mist at dawn in Agra', origin: 'Agra Cantt · Platform 1', originTime: '06:25', destination: 'Shilpgram · Taj East Gate', caption: 'Taj Mahal at Dawn, Agra — Yamuna corridor', credit: 'Photo: Sachin Ghai (CC BY-SA 4.0)', modes: { auto: { arrivalTime: '06:49', fareSummary: 'Est. ₹130 · 24 min', badge: 'Auto · Guide', eligible: true }, cab: { arrivalTime: '06:45', fareSummary: 'Est. ₹210 · 20 min', badge: 'Cab · Guide', eligible: true }, bike: { arrivalTime: '06:42', fareSummary: 'Est. ₹80 · 17 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false } } },
+    { id: 'kolkata', city: 'Kolkata', landmark: 'Howrah Bridge', distanceKm: '5.5 km', src: assets.kolkataPhoto || assets.photo, alt: 'Howrah Bridge steel cantilever trusses emerging through warm river fog over the Hooghly', origin: 'Howrah Junction · Bay 3', originTime: '08:05', destination: 'Park Street Crossing', caption: 'Howrah Bridge, Kolkata — Hooghly corridor', credit: 'Photo: Dey.sandip (CC BY-SA 3.0)', modes: { auto: { arrivalTime: '08:36', fareSummary: 'Est. ₹85 · 31 min', badge: 'Auto · Guide', eligible: true }, cab: { arrivalTime: '08:33', fareSummary: 'Est. ₹170 · 28 min', badge: 'Cab · Guide', eligible: true }, bike: { arrivalTime: '08:26', fareSummary: 'Est. ₹65 · 21 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '08:24', fareSummary: 'Est. ₹25 · 19 min', badge: 'Howrah Metro · Guide', eligible: true }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false } } },
+    { id: 'hyderabad', city: 'Hyderabad', landmark: 'Charminar', distanceKm: '10.5 km', src: assets.hyderabadPhoto || assets.photo, alt: 'Charminar minarets silhouetted in warm amber dawn fog with glowing streetlamps in Hyderabad', origin: 'Secunderabad Jn', originTime: '07:40', destination: 'Laad Bazaar · Charminar', caption: 'Charminar, Hyderabad — Old City corridor', credit: 'Editorial dawn study · Clarion', modes: { auto: { arrivalTime: '08:18', fareSummary: 'Est. ₹150 · 38 min', badge: 'Auto · Guide', eligible: true }, cab: { arrivalTime: '08:14', fareSummary: 'Est. ₹240 · 34 min', badge: 'Cab · Guide', eligible: true }, bike: { arrivalTime: '08:07', fareSummary: 'Est. ₹85 · 27 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '08:16', fareSummary: 'Est. ₹55 · 36 min', badge: 'Metro + auto · Guide', eligible: true }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Inner-city corridor', eligible: false } } },
+    { id: 'bengaluru', city: 'Bengaluru', landmark: 'Vidhana Soudha', distanceKm: '10 km', src: assets.bengaluruPhoto || assets.photo, alt: 'Vidhana Soudha dome and columns emerging through golden dawn mist along Cubbon avenue', origin: 'KSR Bengaluru · Exit B', originTime: '07:20', destination: 'Indiranagar 100ft Rd', caption: 'Vidhana Soudha, Bengaluru — central corridor', credit: 'Editorial dawn study · Clarion', modes: { auto: { arrivalTime: '07:55', fareSummary: 'Est. ₹170 · 35 min', badge: 'Auto · Guide', eligible: true }, cab: { arrivalTime: '07:58', fareSummary: 'Est. ₹290 · 38 min', badge: 'Cab · Guide', eligible: true }, bike: { arrivalTime: '07:46', fareSummary: 'Est. ₹95 · 26 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '07:48', fareSummary: 'Est. ₹60 · 28 min', badge: 'Namma Metro · Guide', eligible: true }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'City corridor', eligible: false } } },
+    { id: 'varanasi', city: 'Varanasi', landmark: 'Ganga Ghat Dawn', distanceKm: '5.2 km', src: assets.varanasiPhoto || assets.photo, alt: 'Early morning wooden boat silhouetted on the calm misty Ganga river at sunrise in Varanasi', origin: 'Varanasi Cantt Station', originTime: '05:45', destination: 'Dashashwamedh Ghat', caption: 'Ganga Sunrise, Varanasi — ghat corridor', credit: 'Photo: hyougushi (CC BY-SA 2.0)', modes: { auto: { arrivalTime: '06:12', fareSummary: 'Est. ₹110 · 27 min', badge: 'Auto · Guide', eligible: true }, cab: { arrivalTime: '06:10', fareSummary: 'Est. ₹190 · 25 min', badge: 'Cab + ghat walk · Guide', eligible: true }, bike: { arrivalTime: '06:03', fareSummary: 'Est. ₹65 · 18 min', badge: 'Bike · Guide', eligible: true }, rail: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'Short city hop', eligible: false }, flight: { arrivalTime: '—', fareSummary: 'Not offered', badge: 'VNS airport 24 km out', eligible: false } } },
   ];
 
   function HeroDiorama({ corridor = 'delhi-local' }) {
@@ -3542,6 +3552,7 @@ function openTravelDesk(runtime, assets) {
     };
     const activeScene = HERO_SCENES[sceneIndex] || HERO_SCENES[0];
     const media = MODE_MEDIA[heroMode] || MODE_MEDIA.auto;
+    const modeDetail = activeScene.modes[heroMode] || activeScene.modes.auto;
     const counterLabel = `${String(sceneIndex + 1).padStart(2, '0')} / ${String(HERO_SCENES.length).padStart(2, '0')}`;
     return html`
       <figure className="cl-hero-figure" aria-label=${`Illustrated 3D ${activeScene.city} route diorama`}>
@@ -3567,8 +3578,8 @@ function openTravelDesk(runtime, assets) {
             <div className="cl-route-plaque" aria-hidden="true">
               <div className="cl-plaque-row"><span className="cl-plaque-dot cl-dot-indigo" /><span className="cl-plaque-stop">${activeScene.origin}</span><span className="cl-plaque-time cl-num">${activeScene.originTime}</span></div>
               <div className="cl-plaque-rail" />
-              <div className="cl-plaque-row"><span className="cl-plaque-dot cl-dot-saffron" /><span className="cl-plaque-stop">${activeScene.destination}</span><span className="cl-plaque-time cl-num">${activeScene.destinationTime}</span></div>
-              <div className="cl-plaque-meta"><span className="cl-plaque-mode">${media.shortLabel} preview</span><span className="cl-plaque-fare cl-num">${media.sampleSummary}</span></div>
+              <div className="cl-plaque-row"><span className="cl-plaque-dot cl-dot-saffron" /><span className="cl-plaque-stop">${activeScene.destination}</span><span className="cl-plaque-time cl-num">${modeDetail.arrivalTime}</span></div>
+              <div className="cl-plaque-meta"><span className="cl-plaque-mode">${modeDetail.badge} · ${activeScene.distanceKm}</span><span className=${`cl-plaque-fare cl-num ${modeDetail.eligible ? '' : 'is-na-fare'}`}>${modeDetail.fareSummary}</span></div>
             </div>
             <img key=${heroMode} className="cl-paper-auto" src=${media.src} alt=${media.alt} width="150" height="110" />
           </div>
@@ -3762,9 +3773,9 @@ function openTravelDesk(runtime, assets) {
           <h2 id="desk-dialog-heading">Transparent door-to-door math.</h2>
           <p className="guide-intro">Clarion compares total duration and verified known fares on equal assumptions before ranking anything.</p>
           <ol className="guide-steps">
-            <li><strong>1. Hard constraints run first</strong><span>Travellers, luggage, deadlines, step-free access and strict budgets filter options deterministically.</span></li>
-            <li><strong>2. Every minute counts</strong><span>Pickup wait, buffers, transfers and travel time share one proportional timeline.</span></li>
-            <li><strong>3. Unknown totals stay honest</strong><span>Unpriced legs are labelled clearly and never ranked as cheapest. Uber stays outside rankings.</span></li>
+            <li><strong>Hard constraints run first</strong><span>Travellers, luggage, deadlines, step-free access and strict budgets filter options deterministically.</span></li>
+            <li><strong>Every minute counts</strong><span>Pickup wait, buffers, transfers and travel time share one proportional timeline.</span></li>
+            <li><strong>Unknown totals stay honest</strong><span>Unpriced legs are labelled clearly and never ranked as cheapest. Uber stays outside rankings.</span></li>
           </ol>
           <button type="button" className="desk-action" onClick=${() => { close(); plan(); }}>Go to trip planner</button>
         ` : html`
@@ -4140,10 +4151,10 @@ function openTravelDesk(runtime, assets) {
       </main>
       <footer className="folio">
         <div className="folio-inner">
-          <div className="folio-id"><${Compass} size=${17} aria-hidden="true" /><span>Clarion</span><span className="folio-region">Delhi NCR & Jaipur · Sample demo</span></div>
+          <div className="folio-id"><${Compass} size=${17} aria-hidden="true" /><span>Clarion</span><span className="folio-region">India · Door to Door</span></div>
           <div className="folio-links">
             <button type="button" onClick=${() => setDialog('about')}>How it works</button>
-            <details><summary>Credits <${Plus} size=${12} /></summary><p>“Morning at India Gate” by <a href="https://commons.wikimedia.org/wiki/File:Morning_at_India_Gate.jpg">Sachin Ghai</a> (CC BY-SA 4.0). Jaipur study, papercraft vehicle miniatures and Wayfinder figures created for Clarion. Instrument Serif, DM Sans and Space Grotesk under SIL OFL.</p></details>
+            <details><summary>Credits <${Plus} size=${12} /></summary><p>India Gate & Taj Mahal dawn photos by <a href="https://commons.wikimedia.org/wiki/User:Sachin_Ghai">Sachin Ghai</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>); Howrah Bridge fog by Dey.sandip (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); Varanasi sunrise by hyougushi (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>). Editorial city studies, papercraft vehicles and Wayfinder figures created for Clarion. Instrument Serif, DM Sans and Space Grotesk under SIL OFL.</p></details>
           </div>
         </div>
       </footer>

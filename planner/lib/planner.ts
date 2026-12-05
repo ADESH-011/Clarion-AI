@@ -111,10 +111,12 @@ export interface LiveEnrichment {
 
 const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
 const localTime = new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const currencyWhole = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const currencyPaise = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const formatTime = (iso: string) => localTime.format(new Date(iso));
-export const formatFare = (amount: number) => currency.format(amount);
+export const formatFare = (amount: number) =>
+  Math.round(amount * 100) % 100 === 0 ? currencyWhole.format(amount) : currencyPaise.format(amount);
 export const todayInIndia = (now = new Date()) => localDate.format(now);
 
 export function defaultTrip(date = todayInIndia()): TripInput {

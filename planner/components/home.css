@@ -329,14 +329,22 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.78rem;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.74rem;
   color: var(--muted);
 }
 
 .cl-plaque-fare {
   color: var(--espresso);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.cl-plaque-fare.is-na-fare {
+  color: var(--saffron);
+  font-size: 0.8rem;
 }
 
 .cl-paper-auto {

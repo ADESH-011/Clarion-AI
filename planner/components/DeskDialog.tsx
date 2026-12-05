@@ -129,15 +129,15 @@ export default function DeskDialog({ kind, close, current, trip, apply, plan }: 
           </p>
           <ol className="guide-steps">
             <li>
-              <strong>1. Hard constraints run first</strong>
+              <strong>Hard constraints run first</strong>
               <span>Traveller count, carried bags, deadlines, step-free status, and strict budget filter options deterministically.</span>
             </li>
             <li>
-              <strong>2. Every minute counts</strong>
+              <strong>Every minute counts</strong>
               <span>Pickup wait, transfers, and road travel share one proportional timeline so short rides with long waits are visible.</span>
             </li>
             <li>
-              <strong>3. Unknown totals stay honest</strong>
+              <strong>Unknown totals stay honest</strong>
               <span>Unpriced legs are labelled explicitly and never ranked as cheapest. Uber links open externally outside rankings.</span>
             </li>
           </ol>

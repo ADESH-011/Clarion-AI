@@ -96,6 +96,7 @@ export default function HeroDiorama({ corridor = 'delhi-local' }: HeroDioramaPro
 
   const activeScene = HERO_SCENES[sceneIndex] ?? HERO_SCENES[0];
   const media = MODE_MEDIA[heroMode];
+  const modeDetail = activeScene.modes[heroMode];
   const counterLabel = `${String(sceneIndex + 1).padStart(2, '0')} / ${String(HERO_SCENES.length).padStart(2, '0')}`;
 
   return (
@@ -153,11 +154,13 @@ export default function HeroDiorama({ corridor = 'delhi-local' }: HeroDioramaPro
             <div className="cl-plaque-row">
               <span className="cl-plaque-dot cl-dot-saffron" />
               <span className="cl-plaque-stop">{activeScene.destination}</span>
-              <span className="cl-plaque-time cl-num">{activeScene.destinationTime}</span>
+              <span className="cl-plaque-time cl-num">{modeDetail.arrivalTime}</span>
             </div>
             <div className="cl-plaque-meta">
-              <span className="cl-plaque-mode">{media.shortLabel} preview</span>
-              <span className="cl-plaque-fare cl-num">{media.sampleSummary}</span>
+              <span className="cl-plaque-mode">{modeDetail.badge} · {activeScene.distanceKm}</span>
+              <span className={`cl-plaque-fare cl-num ${modeDetail.eligible ? '' : 'is-na-fare'}`}>
+                {modeDetail.fareSummary}
+              </span>
             </div>
           </div>
 

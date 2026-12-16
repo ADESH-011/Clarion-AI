@@ -49,7 +49,12 @@
       "date": "2026-10-23",
       "commits": 25,
       "summary": "Completed FORGE-AI v1.1.0 utilities, UI diagnostics, docs, and E2E test verification"
+    },
+    {
+      "date": "2026-12-16",
+      "commits": 62,
+      "summary": "Corridor transfer buffers, luggage/step-free policies, CO2e, surge, Pareto ranking"
     }
   ],
-  "total": 250
+  "total": 312
 }

@@ -54,7 +54,12 @@
       "date": "2026-12-16",
       "commits": 62,
       "summary": "Corridor transfer buffers, luggage/step-free policies, CO2e, surge, Pareto ranking"
+    },
+    {
+      "date": "2026-12-17",
+      "commits": 55,
+      "summary": "Booking FSM, quote expiry locks, drift guard, idempotency, and itemized GST receipts"
     }
   ],
-  "total": 312
+  "total": 367
 }

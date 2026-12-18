@@ -59,7 +59,12 @@
       "date": "2026-12-17",
       "commits": 55,
       "summary": "Booking FSM, quote expiry locks, drift guard, idempotency, and itemized GST receipts"
+    },
+    {
+      "date": "2026-12-18",
+      "commits": 34,
+      "summary": "Bilingual English/Hinglish NLP utilities, fare grounding, UI chips, and docs"
     }
   ],
-  "total": 367
+  "total": 401
 }

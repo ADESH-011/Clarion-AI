@@ -64,7 +64,12 @@
       "date": "2026-12-18",
       "commits": 34,
       "summary": "Bilingual English/Hinglish NLP utilities, fare grounding, UI chips, and docs"
+    },
+    {
+      "date": "2026-12-19",
+      "commits": 65,
+      "summary": "Telemetry percentiles, anomaly detector, error budgets, UI cards, and v1.2.0 changelog"
     }
   ],
-  "total": 401
+  "total": 466
 }
